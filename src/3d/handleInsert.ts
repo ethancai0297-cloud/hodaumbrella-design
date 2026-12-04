@@ -18,12 +18,12 @@ const PX_PER_MM = 20;
 const TEX_W = 300;
 const TEX_H = 1400;
 
-// The insert never shows mirror-like reflections: a highlight would wash out
-// the logo/text. Matte vs gloss is a production spec; on screen gloss only gets
-// a faint sheen.
+// The insert is lit like the handle body (GLB handle material: roughness 0.55,
+// full environment light), so the same color reads the same on both. Gloss
+// is a little shinier, never mirror-like, so a logo stays readable.
 const FINISH: Record<HandleInsertFinish, { metalness: number; roughness: number; env: number }> = {
-  matte: { metalness: 0, roughness: 0.95, env: 0 },
-  gloss: { metalness: 0, roughness: 0.8, env: 0.15 },
+  matte: { metalness: 0, roughness: 0.55, env: 1 },
+  gloss: { metalness: 0, roughness: 0.35, env: 1 },
 };
 
 export function findHandleInsert(root: THREE.Object3D): THREE.Mesh | null {

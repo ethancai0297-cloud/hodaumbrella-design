@@ -107,7 +107,7 @@ const DesignEditor = () => {
   const pickedCategory = params.get("model") as UmbrellaCategory | null;
   const [project, setProject] = useState<DesignProject>(() => ({
     id: newId(),
-    projectName: "Untitled umbrella",
+    projectName: t("ed.untitled"),
     customerName: "",
     umbrellaCategory: pickedCategory ?? "straight",
     ribCount: 8,
@@ -157,6 +157,7 @@ const DesignEditor = () => {
   const [methodOpen, setMethodOpen] = useState(false);
   const [extrasOpen, setExtrasOpen] = useState(false);
   const [capOpen, setCapOpen] = useState(false);
+  const [customColorOpen, setCustomColorOpen] = useState(false);
   // First-visit coach marks: 0 = hidden, 1..3 = step
   const [guideStep, setGuideStep] = useState(0);
   // Design option groups: canopy (伞面) vs handle (伞头, only for models with handle parts)
@@ -975,6 +976,14 @@ const DesignEditor = () => {
                   const preset = FABRIC_PRESETS.find((c) => c.value === activeColor?.toLowerCase());
                   return preset ? <p className="mt-1.5 text-[11px] text-muted-foreground">{swatchTitle(preset)}</p> : null;
                 })()}
+                <button
+                  onClick={() => setCustomColorOpen((o) => !o)}
+                  className="mt-2 w-full flex items-center gap-2 text-[11px] text-muted-foreground hover:text-foreground"
+                >
+                  {t("fabric.custom")}
+                  <ChevronDown className={cn("ml-auto h-3.5 w-3.5 transition", customColorOpen && "rotate-180")} />
+                </button>
+                {customColorOpen && (<>
                 <div className="mt-2 flex items-center gap-2">
                   <Input
                     type="color"
@@ -994,6 +1003,7 @@ const DesignEditor = () => {
                     onChange={(hex) => applyColor(hex.toLowerCase())}
                   />
                 </div>
+                </>)}
               </section>
             );
           })()}
@@ -1644,6 +1654,7 @@ const DesignEditor = () => {
                             items: project.artworkItems,
                             selectedItemId: selectedItem,
                             onPanelClick: handlePanelClick,
+                            onBlankClick: () => { setSelectedPanels([]); setSelectedItem(null); },
                             onHoverPanel: setHoverPanel,
                             onItemSelect: setSelectedItem,
                             onItemChange: updateItem,

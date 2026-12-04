@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { pantoneToHex } from "@/lib/pantone";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n/i18n";
 
 interface Props {
   value?: string;
@@ -17,6 +18,7 @@ interface Props {
  * and does not overwrite the current color.
  */
 export function PantoneInput({ value = "", onChange, label = "Pantone code", className }: Props) {
+  const { t } = useI18n();
   const [text, setText] = useState(value);
   const [resolved, setResolved] = useState<string | null>(pantoneToHex(value));
 
@@ -51,9 +53,9 @@ export function PantoneInput({ value = "", onChange, label = "Pantone code", cla
       <p className="text-[10px] text-muted-foreground">
         {text
           ? resolved
-            ? `Matched ${resolved.toUpperCase()}`
-            : "Pantone code not in library — type a hex below or try another code."
-          : "Enter a Solid Coated Pantone code."}
+            ? t("pantone.matched").replace("{hex}", resolved.toUpperCase())
+            : t("pantone.notFound")
+          : t("pantone.hint")}
       </p>
     </div>
   );

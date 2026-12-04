@@ -63,6 +63,26 @@ function panelPath(
   return `M ${x1} ${y1} L ${x2} ${y2} L ${x3} ${y3} L ${x4} ${y4} Z`;
 }
 
+/**
+ * Panel outline pulled in from the ribs by `inset` design units, so a stroke
+ * drawn on it stays on the fabric in 3D instead of folding into the seam.
+ */
+function insetPanelPath(index: number, count: number, outerR: number, centerR: number, inset: number) {
+  const sliceAngle = (Math.PI * 2) / count;
+  const half = sliceAngle / 2;
+  const mid = -Math.PI / 2 + index * sliceAngle;
+  // The rib lines are offset by `inset` along their normals; points at radius r
+  // along the offset line sit at angle half - asin(inset / r) from the panel middle.
+  const at = (r: number, side: -1 | 1) => {
+    const a = mid + side * (half - Math.asin(Math.min(0.9, inset / r)));
+    return `${Math.cos(a) * r} ${Math.sin(a) * r}`;
+  };
+  const rIn = centerR + inset * 2;
+  const rOut = outerR * Math.cos(half) - inset; // keep inside the straight outer hem
+  const rOutC = rOut / Math.cos(half - Math.asin(Math.min(0.9, inset / rOut)));
+  return `M ${at(rIn, -1)} L ${at(rOutC, -1)} L ${at(rOutC, 1)} L ${at(rIn, 1)} Z`;
+}
+
 export function panelCentroid(index: number, count: number, outerR: number, centerR: number) {
   const sliceAngle = (Math.PI * 2) / count;
   const mid = -Math.PI / 2 + index * sliceAngle;
@@ -369,26 +389,52 @@ export const UmbrellaCanopy = forwardRef<SVGSVGElement, Props>(function Umbrella
               />
             );
           })}
-          {/* selection overlay */}
-          {highlightSelection &&
+          {/* selection overlay: outline only, so the panel keeps its true color.
+              A white under-stroke keeps the dashes readable on any fabric. */}
+          {highlightSelection && selPanels.length === ribCount && ribCount > 0 && (
+            <g pointerEvents="none" data-keep-stroke="">
+              {[["rgba(255,255,255,0.95)", undefined], [themeColor("--highlight"), `${outerR * 0.045} ${outerR * 0.028}`]].map(([stroke, dash]) => (
+                <polygon
+                  key={stroke}
+                  points={polyPoints(ribCount, outerR - outerR * 0.035 / Math.cos(Math.PI / ribCount))}
+                  fill="none"
+                  stroke={stroke}
+                  strokeWidth={outerR * 0.012}
+                  strokeDasharray={dash}
+                  strokeLinejoin="round"
+                />
+              ))}
+            </g>
+          )}
+          {highlightSelection && selPanels.length < ribCount &&
             selPanels.map((i) => (
-              <path
-                key={`${keyPrefix}-sel-${i}`}
-                d={panelPath(i, ribCount, outerR, innerR)}
-                fill={themeColor("--highlight", 0.3)}
-                stroke={themeColor("--highlight")}
-                strokeWidth={3}
-                strokeLinejoin="round"
-                pointerEvents="none"
-              />
+              <g key={`${keyPrefix}-sel-${i}`} pointerEvents="none" data-keep-stroke="">
+                <path
+                  d={insetPanelPath(i, ribCount, outerR, innerR, outerR * 0.035)}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.95)"
+                  strokeWidth={outerR * 0.012}
+                  strokeLinejoin="round"
+                />
+                <path
+                  d={insetPanelPath(i, ribCount, outerR, innerR, outerR * 0.035)}
+                  fill="none"
+                  stroke={themeColor("--highlight")}
+                  strokeWidth={outerR * 0.012}
+                  strokeDasharray={`${outerR * 0.045} ${outerR * 0.028}`}
+                  strokeLinejoin="round"
+                />
+              </g>
             ))}
           {highlightSelection && hoverPanel != null && !selPanels.includes(hoverPanel) && interactive && (
             <path
-              d={panelPath(hoverPanel, ribCount, outerR, innerR)}
-              fill={themeColor("--highlight", 0.16)}
+              data-keep-stroke=""
+              d={insetPanelPath(hoverPanel, ribCount, outerR, innerR, outerR * 0.035)}
+              fill="none"
               stroke={themeColor("--highlight", 0.6)}
-              strokeWidth={4}
-              strokeDasharray="12 8"
+              strokeWidth={outerR * 0.01}
+              strokeDasharray={`${outerR * 0.035} ${outerR * 0.03}`}
+              strokeLinejoin="round"
               pointerEvents="none"
             />
           )}

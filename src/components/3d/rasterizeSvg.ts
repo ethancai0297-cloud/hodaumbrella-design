@@ -57,6 +57,8 @@ export async function rasterize(
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.querySelectorAll("path,line,polyline,polygon,rect,circle,ellipse").forEach((el) => {
       const e = el as SVGElement;
+      // Selection / hover outlines are meant to show on the 3D canopy too.
+      if (e.closest("[data-keep-stroke]")) return;
       // Drop selection dashes entirely
       if (e.getAttribute("stroke-dasharray")) {
         e.setAttribute("stroke", "none");

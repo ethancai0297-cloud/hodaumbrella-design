@@ -632,6 +632,14 @@ const DesignEditor = () => {
   });
 
   const [resetOpen, setResetOpen] = useState(false);
+  // Preview: a clean look at the finished umbrella, no selection marks or handles.
+  const [preview, setPreview] = useState(false);
+  useEffect(() => {
+    if (!preview) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPreview(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [preview]);
   const doReset = () => {
     if (activeSurface === "pouch") {
       updateProject((p) => ({ ...p, pouchArtwork: [] }));
@@ -783,7 +791,20 @@ const DesignEditor = () => {
             </Button>
           )}
           <Button size="sm" variant="ghost" onClick={undo}><RotateCcw className="h-4 w-4 mr-1" /> {t("editor.undo")}</Button>
-          <Button size="sm" variant="ghost" onClick={() => setResetOpen(true)} className="text-destructive hover:text-destructive"><Trash2 className="h-4 w-4 mr-1" /> {t("editor.reset")}</Button>
+          {model3d && (
+            <Button
+              size="sm"
+              variant={preview ? "default" : "outline"}
+              onClick={() => {
+                setPreview((v) => !v);
+                setGuideStep(0);
+                setHoverPanel(null);
+              }}
+            >
+              {preview ? <EyeOff className="h-4 w-4 mr-1" /> : <Eye className="h-4 w-4 mr-1" />}
+              {t(preview ? "ed.previewExit" : "ed.preview")}
+            </Button>
+          )}
           <Button size="sm" variant="outline" onClick={handleSave}><Save className="h-4 w-4 mr-1" /> {t("editor.save")}</Button>
           <Button size="sm" variant="outline" onClick={handleExportPng}><FileImage className="h-4 w-4 mr-1" /> {t("editor.png")}</Button>
           <Button size="sm" variant="outline" onClick={handleExportAi}><FileCode className="h-4 w-4 mr-1" /> {t("editor.ai")}</Button>
@@ -791,9 +812,9 @@ const DesignEditor = () => {
         </div>
       </header>
 
-      <div className="flex-1 grid grid-cols-[320px_1fr] xl:grid-cols-[340px_1fr] min-h-0">
+      <div className={cn("flex-1 grid min-h-0", preview ? "grid-cols-1" : "grid-cols-[320px_1fr] xl:grid-cols-[340px_1fr]")}>
         {/* Left sidebar */}
-        <aside className="border-r border-border bg-card overflow-y-auto p-5">
+        <aside className={cn("border-r border-border bg-card overflow-y-auto p-5 flex flex-col", preview && "hidden")}>
           {hasHandleDesign && (
             <div role="tablist" aria-label={t("tab.label")} className="grid grid-cols-2 gap-1 p-1 mb-5 rounded-lg bg-muted">
               {(["canopy", "handle"] as const).map((tab) => (
@@ -1466,6 +1487,14 @@ const DesignEditor = () => {
               </section>
             </>
           )}
+          <div className="mt-auto pt-6">
+            <button
+              onClick={() => setResetOpen(true)}
+              className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] text-muted-foreground hover:text-destructive transition"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> {t("ed.resetAll")}
+            </button>
+          </div>
         </aside>
 
 
@@ -1575,8 +1604,8 @@ const DesignEditor = () => {
                   artwork={project.artworkItems}
                   selectedPanels={activeSurface === "canopy" ? selectedPanels : []}
                   onPanelClick={activeSurface === "canopy" ? handlePanelClick : undefined}
-                  hoverPanel={viewMode === "3d" && !showHandleTab ? hoverPanel : null}
-                  highlightSelection={!exporting && !showHandleTab}
+                  hoverPanel={viewMode === "3d" && !showHandleTab && !preview ? hoverPanel : null}
+                  highlightSelection={!exporting && !showHandleTab && !preview}
                   onItemSelect={(id) => setSelectedItem(id)}
                   onItemChange={(id, patch) =>
                     activeSurface === "canopy" && updateItem(id, patch)
@@ -1646,7 +1675,7 @@ const DesignEditor = () => {
                     handleColor={hasHandleDesign ? project.handleColor : undefined}
                     showFrame={showFrame}
                     interaction={
-                      showHandleTab
+                      showHandleTab || preview
                         ? undefined
                         : {
                             category: project.umbrellaCategory,
@@ -1677,6 +1706,7 @@ const DesignEditor = () => {
                       hoverPanel,
                       exporting,
                       showHandleTab,
+                      preview,
                     ]}
                   />
                   <div className="absolute top-4 right-4 z-10 rounded-lg bg-card/95 border border-border shadow-soft p-1 flex items-center gap-1 text-xs">
@@ -1698,7 +1728,12 @@ const DesignEditor = () => {
                       {showFrame ? t("threeD.hideFrame") : t("threeD.showFrame")}
                     </button>
                   </div>
-                  {!showHandleTab && (
+                  {preview && (
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-card/95 border border-border rounded-full px-5 py-2 text-xs text-muted-foreground shadow-sm whitespace-nowrap">
+                      {t("ed.previewHint")}
+                    </div>
+                  )}
+                  {!showHandleTab && !preview && (
                     <>
                       <span
                         className={cn(
@@ -1808,7 +1843,7 @@ const DesignEditor = () => {
 
       </div>
 
-      {guideStep > 0 && guidePos && (
+      {guideStep > 0 && guidePos && !preview && (
         <div className="fixed inset-0 z-50 pointer-events-none">
           {guidePos.hand && (
             <div className="absolute" style={{ left: guidePos.hand.x, top: guidePos.hand.y }}>

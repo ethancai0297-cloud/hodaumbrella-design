@@ -98,7 +98,7 @@ export function ArtworkProperties({
                 </div>
               </div>
               <PantoneInput
-                label="Pantone code (text color)"
+                label={t("artwork.pantoneText")}
                 onChange={(hex) => onUpdate(item.id, { color: hex })}
               />
               <div>

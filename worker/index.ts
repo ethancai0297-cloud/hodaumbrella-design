@@ -1,7 +1,8 @@
 /**
- * Cloudflare Worker entry: serves the Vite build (static assets) and a small
- * API used by the Carton Mark editor to read shipping-mark images with
- * Qwen-VL (Alibaba DashScope, OpenAI-compatible endpoint).
+ * Cloudflare Worker entry: serves the Vite build (static assets) under the
+ * brand of the requesting domain (see brand.ts), and a small API used by the
+ * Carton Mark editor to read shipping-mark images with Qwen-VL (Alibaba
+ * DashScope, OpenAI-compatible endpoint).
  *
  * Secrets / variables (Cloudflare → Worker → Settings → Variables and Secrets):
  *   DASHSCOPE_API_KEY   required — your Qwen API key (sk-...)
@@ -10,6 +11,8 @@
  *                       international / Singapore-region key)
  *   QWEN_MODEL          optional — default qwen-vl-max
  */
+import { brandForHost, brandedPath, brandHtml, isBrandId } from "./brand";
+
 export interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
   DASHSCOPE_API_KEY?: string;
@@ -114,11 +117,54 @@ async function analyzeMark(req: Request, env: Env): Promise<Response> {
   }
 }
 
+/** A page route (/, /design/abc) rather than a file. */
+const isPageRoute = (path: string) => !/\.[a-z0-9]+$/i.test(path);
+
+/** The same GET without cache validators, so the response always has a body. */
+function freshGet(req: Request, url: URL): Request {
+  const headers = new Headers(req.headers);
+  headers.delete("if-none-match");
+  headers.delete("if-modified-since");
+  return new Request(url, { method: "GET", headers });
+}
+
+/**
+ * Static files and pages. On a brand's own domain the brand is fixed; on any
+ * other host (localhost, workers.dev) `?brand=hoda|tuzh` previews one, and
+ * without it pages carry no brand.
+ */
+async function serveSite(req: Request, url: URL, env: Env): Promise<Response> {
+  const hostBrand = brandForHost(url.hostname);
+  const asked = url.searchParams.get("brand");
+  const brand = hostBrand ?? (isBrandId(asked) ? asked : null);
+
+  // One brand's files don't exist on the other brand's domain.
+  const owner = url.pathname.match(/^\/brand\/([^/]+)\//)?.[1];
+  if (hostBrand && owner && owner !== hostBrand) return new Response("Not found", { status: 404 });
+
+  const swapped = brand ? brandedPath(url.pathname, brand) : null;
+  if (swapped) return env.ASSETS.fetch(new Request(new URL(swapped, url), { method: req.method, headers: req.headers }));
+
+  if (!brand || req.method !== "GET") return env.ASSETS.fetch(req);
+
+  const page = isPageRoute(url.pathname);
+  let res = await env.ASSETS.fetch(page ? freshGet(req, url) : req);
+  if (page && res.status === 404) res = await env.ASSETS.fetch(freshGet(req, new URL("/", url)));
+  if (res.status !== 200 || !(res.headers.get("content-type") ?? "").includes("text/html")) return res;
+
+  // index.html (or the app shell for any route): put the brand in.
+  const headers = new Headers(res.headers);
+  headers.delete("content-length");
+  headers.delete("etag");
+  headers.set("cache-control", "no-cache");
+  return new Response(brandHtml(await res.text(), brand, url.origin), { status: 200, headers });
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/api/analyze-mark") return analyzeMark(req, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "not found" }, 404);
-    return env.ASSETS.fetch(req);
+    return serveSite(req, url, env);
   },
 };

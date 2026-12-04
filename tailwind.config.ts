@@ -61,12 +61,13 @@ export default {
           DEFAULT: "hsl(var(--guide))",
           foreground: "hsl(var(--guide-foreground))",
         },
+        // Brand palette, 1 deepest … 5 palest (index.css sets it per brand).
         brand: {
-          red: "hsl(var(--brand-red))",
-          orange: "hsl(var(--brand-orange))",
-          amber: "hsl(var(--brand-amber))",
-          steel: "hsl(var(--brand-steel))",
-          silver: "hsl(var(--brand-silver))",
+          1: "hsl(var(--brand-1))",
+          2: "hsl(var(--brand-2))",
+          3: "hsl(var(--brand-3))",
+          4: "hsl(var(--brand-4))",
+          5: "hsl(var(--brand-5))",
         },
         popover: {
           DEFAULT: "hsl(var(--popover))",

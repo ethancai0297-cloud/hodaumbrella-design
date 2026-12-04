@@ -6,8 +6,8 @@
   /*
    * 墨与纸 Ink & paper.
    * Warm paper neutrals and ink-black actions keep the interface quiet, so the
-   * umbrella's own colors carry the screen. The logo orange is used only for
-   * selection and guidance (--highlight).
+   * umbrella's own colors carry the screen. The brand colour (the logo
+   * orange here) is used only for selection and guidance (--highlight).
    */
   :root {
     --background: 40 23% 95%;
@@ -55,12 +55,14 @@
     --guide: 30 8% 13%;
     --guide-foreground: 40 30% 97%;
 
-    /* Sampled from the Hoda & Tuzh logo. */
-    --brand-red: 9 73% 49%;
-    --brand-orange: 15 74% 54%;
-    --brand-amber: 35 89% 66%;
-    --brand-steel: 197 32% 65%;
-    --brand-silver: 203 12% 78%;
+    /* Brand palette, 1 deepest … 5 palest, used by the landing illustration.
+       These are Hoda's logo colours; another brand's colours come with the
+       page (worker/brand.ts). */
+    --brand-1: 9 73% 49%;
+    --brand-2: 15 74% 54%;
+    --brand-3: 35 89% 66%;
+    --brand-4: 197 32% 65%;
+    --brand-5: 203 12% 78%;
 
     --radius: 0.625rem;
 

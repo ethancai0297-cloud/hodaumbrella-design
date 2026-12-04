@@ -5,12 +5,16 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/i18n/i18n";
 import { listModels } from "@/3d/models/registry";
 import type { UmbrellaCategory } from "@/types/design";
+import { brand } from "@/brand";
+
+/** The photos carry the brand on the canopy, so each brand has its own set. */
+const pickerImage = (category: UmbrellaCategory) => `${brand ? `/brand/${brand.id}` : ""}/picker/${category}.png`;
 
 /** Order and copy of the umbrella types offered on the picker. */
 const CARDS: { category: UmbrellaCategory; image: string }[] = [
-  { category: "folding", image: "/picker/folding.png" },
-  { category: "straight", image: "/picker/straight.png" },
-  { category: "golf", image: "/picker/golf.png" },
+  { category: "folding", image: pickerImage("folding") },
+  { category: "straight", image: pickerImage("straight") },
+  { category: "golf", image: pickerImage("golf") },
 ];
 
 /**

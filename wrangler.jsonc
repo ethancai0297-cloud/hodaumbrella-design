@@ -9,6 +9,9 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Every request goes through the Worker first, so pages get the brand of
+    // the requesting domain and brand files stay on their own domain.
+    "run_worker_first": true
   }
 }

@@ -3,27 +3,32 @@ import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/i18n/i18n";
 import { ArrowRight, Palette, Image as ImageIcon, FileDown, Sparkles, ShieldCheck, Layers } from "lucide-react";
-import logo from "@/assets/hoda-tuzh-logo.png";
+import { brand, brandName } from "@/brand";
 
 const OCTAGON_CLIP = "polygon(50% 0%, 85% 15%, 100% 50%, 85% 85%, 50% 100%, 15% 85%, 0% 50%, 15% 15%)";
 
 const Landing = () => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <div className="min-h-screen bg-gradient-subtle">
       <header className="border-b border-border/60 bg-background/80 backdrop-blur sticky top-0 z-30">
         <div className="container flex h-16 items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3">
-            <img src={logo} alt="Hoda & Tuzh Umbrella" className="h-10 w-auto" />
-            <span className="font-display font-bold tracking-tight text-lg leading-tight">
-              Hoda Umbrella<span className="text-muted-foreground"> · </span>Tuzh Umbrella
-            </span>
+            {brand && <img src={brand.logo} alt={brand.name} className="h-10 w-auto" />}
+            {!brand?.nameInLogo && (
+              <span className="font-display font-bold tracking-tight text-lg leading-tight">{brandName(lang)}</span>
+            )}
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground transition">{t("nav.features")}</a>
             <a href="#how" className="hover:text-foreground transition">{t("nav.how")}</a>
             <Link to="/projects" className="hover:text-foreground transition">{t("nav.projects")}</Link>
             <Link to="/carton" className="hover:text-foreground transition">Carton Mark</Link>
+            {brand && (
+              <a href={brand.contactUrl} target="_blank" rel="noopener" className="hover:text-foreground transition">
+                {t("nav.contact")}
+              </a>
+            )}
           </nav>
           <div className="flex items-center gap-3">
             <LanguageToggle />
@@ -61,11 +66,11 @@ const Landing = () => {
 
           <div className="relative w-full aspect-square max-w-xl bg-card rounded-3xl shadow-elegant border border-border overflow-hidden">
             <div className="relative w-full h-full p-12 flex items-center justify-center">
-              {/* Background umbrella — logo orange, dotted */}
+              {/* Background umbrella — brand colours, dotted */}
               <div className="absolute transform rotate-12 -translate-x-12 -translate-y-8 scale-90 opacity-40">
                 <div className="w-72 h-72 md:w-80 md:h-80 relative">
                   <div
-                    className="absolute inset-0 bg-gradient-to-tr from-brand-red to-brand-amber"
+                    className="absolute inset-0 bg-gradient-to-tr from-brand-1 to-brand-3"
                     style={{ clipPath: OCTAGON_CLIP }}
                   />
                   <div
@@ -79,11 +84,11 @@ const Landing = () => {
                 </div>
               </div>
 
-              {/* Middle umbrella — logo steel w/ ribs */}
+              {/* Middle umbrella — brand neutrals w/ ribs */}
               <div className="absolute transform -rotate-6 translate-x-16 translate-y-4">
                 <div className="w-80 h-80 md:w-[22rem] md:h-[22rem] relative drop-shadow-2xl">
                   <div
-                    className="absolute inset-0 bg-gradient-to-br from-brand-silver to-brand-steel"
+                    className="absolute inset-0 bg-gradient-to-br from-brand-5 to-brand-4"
                     style={{ clipPath: OCTAGON_CLIP }}
                   />
                   <div
@@ -108,7 +113,7 @@ const Landing = () => {
                   >
                     <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent" />
                     <div className="absolute bottom-0 right-0 p-12 text-white/5 text-7xl md:text-9xl font-black italic select-none leading-none">
-                      HODA
+                      {brand?.sampleText}
                     </div>
                   </div>
                   <div
@@ -125,14 +130,14 @@ const Landing = () => {
 
                 {/* Floating tags */}
                 <div className="absolute -top-4 -right-4 md:-right-8 bg-card/90 backdrop-blur px-3 py-2 rounded-lg shadow-soft border border-border flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-brand-orange" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-brand-2" />
                   <span className="text-[11px] font-bold text-foreground">{t("landing.tag.silk")}</span>
                 </div>
                 <div className="absolute -bottom-6 -left-4 bg-card/90 backdrop-blur px-3 py-2 rounded-lg shadow-soft border border-border flex items-center gap-2">
                   <div className="flex -space-x-2">
-                    <div className="w-5 h-5 rounded-full bg-brand-steel border-2 border-card" />
-                    <div className="w-5 h-5 rounded-full bg-brand-amber border-2 border-card" />
-                    <div className="w-5 h-5 rounded-full bg-brand-red border-2 border-card" />
+                    <div className="w-5 h-5 rounded-full bg-brand-4 border-2 border-card" />
+                    <div className="w-5 h-5 rounded-full bg-brand-3 border-2 border-card" />
+                    <div className="w-5 h-5 rounded-full bg-brand-1 border-2 border-card" />
                   </div>
                   <span className="text-[11px] font-bold text-foreground">{t("landing.tag.colors")}</span>
                 </div>
@@ -183,6 +188,14 @@ const Landing = () => {
 
       <footer className="container py-10 text-sm text-muted-foreground text-center">
         © {new Date().getFullYear()} {t("footer.note")}
+        {brand && (
+          <>
+            {" · "}
+            <a href={brand.siteUrl} className="hover:text-foreground hover:underline underline-offset-4">
+              {new URL(brand.siteUrl).host}
+            </a>
+          </>
+        )}
       </footer>
     </div>
   );

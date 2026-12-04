@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { brand } from "@/brand";
 
 export type Lang = "en" | "zh";
 
@@ -11,10 +12,13 @@ const dict: Dict = {
   "nav.projects": { en: "My Projects", zh: "我的项目" },
   "nav.start": { en: "Start Design", zh: "开始设计" },
   "nav.home": { en: "Home", zh: "首页" },
+  "nav.contact": { en: "Contact us", zh: "联系我们" },
 
   // Landing hero
   "hero.badge": { en: "MVP for sales & client previews", zh: "为销售与客户预览打造" },
-  "hero.title": { en: "Hoda / Tuzh umbrella design generator", zh: "Hoda / Tuzh 雨伞设计生成器" },
+  "hero.title": brand
+    ? { en: `${brand.short} umbrella design generator`, zh: `${brand.short} 雨伞设计生成器` }
+    : { en: "Umbrella design generator", zh: "雨伞设计生成器" },
   "hero.subtitle": {
     en: "Create umbrella rendering previews for silkscreen logos or full digital print designs. Choose category, rib count, upload artwork and export a quotation-ready mockup in minutes.",
     zh: "为丝印logo或全数码印花设计生成雨伞效果图。选择伞型、骨架数量、上传图案，几分钟内导出可报价的效果图。",
@@ -41,7 +45,10 @@ const dict: Dict = {
   "how.step3": { en: "Select silkscreen or digital print", zh: "选择丝印或数码印花" },
   "how.step4": { en: "Upload artwork, preview & export", zh: "上传图案、预览并导出" },
 
-  "footer.note": { en: "Hoda Umbrella · Tuzh Umbrella — sales preview tool. Final production artwork to be confirmed by factory designer.", zh: "Hoda雨伞 · Tuzh雨伞 — 销售预览工具。最终生产稿需由工厂设计师确认。" },
+  "footer.note": {
+    en: `${brand ? `${brand.name} — sales` : "Sales"} preview tool. Final production artwork to be confirmed by factory designer.`,
+    zh: `${brand ? `${brand.nameZh} — ` : ""}销售预览工具。最终生产稿需由工厂设计师确认。`,
+  },
 
   // Editor — top bar
   "editor.projectName": { en: "Project name", zh: "项目名称" },
@@ -185,7 +192,10 @@ const dict: Dict = {
   "button.finish": { en: "Button finish", zh: "按钮工艺" },
   "mid.sameAsHandle": { en: "Same as handle", zh: "同手柄色" },
   "insert.text": { en: "Text on insert", zh: "盖片文字" },
-  "insert.textPlaceholder": { en: "Type text, e.g. HODA", zh: "输入文字，如 HODA" },
+  "insert.textPlaceholder": {
+    en: `Type text, e.g. ${brand?.sampleText ?? "LOGO"}`,
+    zh: `输入文字，如 ${brand?.sampleText ?? "LOGO"}`,
+  },
   "insert.textColor": { en: "Text color", zh: "文字颜色" },
   "insert.layout": { en: "Layout (handle lying flat, canopy end left)", zh: "排版（手柄横放，左侧朝伞面）" },
   "insert.layoutHint": { en: "Drag to move. Use the sliders for size and rotation.", zh: "拖动可移动位置；用下方滑杆调大小和角度。" },

@@ -1,9 +1,11 @@
 import jsPDF from "jspdf";
 import { svg2pdf } from "svg2pdf.js";
 import { DesignProject, PANEL_LENGTH_CM, PANEL_LENGTH_IN, POUCH_SIZE_CM } from "@/types/design";
-import logoUrl from "@/assets/hoda-tuzh-logo.png";
+import { brand, brandName } from "@/brand";
 
-const COMPANY_NAME = "Hoda Umbrella · Tuzh Umbrella";
+// Brand of the domain serving the page (see src/brand); no logo without one.
+const COMPANY_NAME = brandName();
+const LOGO_URL = brand?.logo ?? null;
 const COMPANY_TAGLINE = "Umbrella Design Generator";
 
 // Export colors follow the site palette (ink & paper, see index.css).
@@ -11,6 +13,8 @@ const INK: [number, number, number] = [30, 28, 26]; // #1E1C1A
 const INK_MUTED: [number, number, number] = [107, 102, 97]; // #6B6661
 const PAPER_BAND: [number, number, number] = [237, 233, 227]; // #EDE9E3
 const INK_HEX = "#1e1c1a";
+const INK_MUTED_HEX = "#6b6661";
+const PAPER_BAND_HEX = "#ede9e3";
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -46,16 +50,18 @@ export async function svgToPngDataUrl(svg: SVGSVGElement, scale = 2): Promise<st
     ctx.drawImage(img, 0, 0, w, h);
 
     // Footer band
-    ctx.fillStyle = "#bae0f0";
+    ctx.fillStyle = PAPER_BAND_HEX;
     ctx.fillRect(0, h, w, footerH);
 
     // Logo
-    try {
-      const logo = await loadImage(logoUrl);
-      const logoH = footerH * 0.7;
-      const logoW = (logo.width / logo.height) * logoH;
-      ctx.drawImage(logo, 20 * scale, h + (footerH - logoH) / 2, logoW, logoH);
-    } catch {}
+    if (LOGO_URL) {
+      try {
+        const logo = await loadImage(LOGO_URL);
+        const logoH = footerH * 0.7;
+        const logoW = (logo.width / logo.height) * logoH;
+        ctx.drawImage(logo, 20 * scale, h + (footerH - logoH) / 2, logoW, logoH);
+      } catch {}
+    }
 
     // Company name text
     ctx.fillStyle = INK_HEX;
@@ -64,7 +70,7 @@ export async function svgToPngDataUrl(svg: SVGSVGElement, scale = 2): Promise<st
     ctx.textAlign = "right";
     ctx.fillText(COMPANY_NAME, w - 20 * scale, h + footerH / 2 - 10 * scale);
     ctx.font = `400 ${Math.round(11 * scale)}px Inter, sans-serif`;
-    ctx.fillStyle = "rgba(15,31,61,0.7)";
+    ctx.fillStyle = INK_MUTED_HEX;
     ctx.fillText(COMPANY_TAGLINE, w - 20 * scale, h + footerH / 2 + 12 * scale);
 
     return canvas.toDataURL("image/png");
@@ -121,21 +127,23 @@ export async function svgPairToPngDataUrl(
     ctx.drawImage(a.img, 0, labelH * scale, cellW * scale, cellH * scale);
     ctx.drawImage(b.img, (cellW + gap) * scale, labelH * scale, cellW * scale, cellH * scale);
 
-    ctx.fillStyle = "#bae0f0";
+    ctx.fillStyle = PAPER_BAND_HEX;
     ctx.fillRect(0, h, w, footerH);
-    try {
-      const logo = await loadImage(logoUrl);
-      const logoH = footerH * 0.7;
-      const logoW = (logo.width / logo.height) * logoH;
-      ctx.drawImage(logo, 20 * scale, h + (footerH - logoH) / 2, logoW, logoH);
-    } catch {}
+    if (LOGO_URL) {
+      try {
+        const logo = await loadImage(LOGO_URL);
+        const logoH = footerH * 0.7;
+        const logoW = (logo.width / logo.height) * logoH;
+        ctx.drawImage(logo, 20 * scale, h + (footerH - logoH) / 2, logoW, logoH);
+      } catch {}
+    }
     ctx.fillStyle = INK_HEX;
     ctx.textBaseline = "middle";
     ctx.textAlign = "right";
     ctx.font = `600 ${Math.round(18 * scale)}px Inter, sans-serif`;
     ctx.fillText(COMPANY_NAME, w - 20 * scale, h + footerH / 2 - 10 * scale);
     ctx.font = `400 ${Math.round(11 * scale)}px Inter, sans-serif`;
-    ctx.fillStyle = "rgba(15,31,61,0.7)";
+    ctx.fillStyle = INK_MUTED_HEX;
     ctx.fillText(COMPANY_TAGLINE + " — Double-layer outside / inside", w - 20 * scale, h + footerH / 2 + 12 * scale);
 
     return canvas.toDataURL("image/png");
@@ -154,14 +162,18 @@ export function downloadDataUrl(dataUrl: string, filename: string) {
   a.remove();
 }
 
-async function imageToDataUrl(src: string): Promise<{ data: string; w: number; h: number } | null> {
+/** PNG data URL of an image, drawn at least `minH` px tall so SVG logos stay sharp. */
+async function imageToDataUrl(src: string, minH = 0): Promise<{ data: string; w: number; h: number } | null> {
   try {
     const img = await loadImage(src);
+    const k = Math.max(1, minH / img.height);
+    const w = Math.round(img.width * k);
+    const h = Math.round(img.height * k);
     const c = document.createElement("canvas");
-    c.width = img.width;
-    c.height = img.height;
-    c.getContext("2d")!.drawImage(img, 0, 0);
-    return { data: c.toDataURL("image/png"), w: img.width, h: img.height };
+    c.width = w;
+    c.height = h;
+    c.getContext("2d")!.drawImage(img, 0, 0, w, h);
+    return { data: c.toDataURL("image/png"), w, h };
   } catch {
     return null;
   }
@@ -270,7 +282,7 @@ export async function exportPdfSummary(
   pdf.setFillColor(...PAPER_BAND);
   pdf.rect(0, 0, pageW, 90, "F");
 
-  const logo = await imageToDataUrl(logoUrl);
+  const logo = LOGO_URL ? await imageToDataUrl(LOGO_URL, 240) : null;
   if (logo) {
     const lh = 56;
     const lw = (logo.w / logo.h) * lh;

@@ -67,7 +67,7 @@ import {
   RibCount,
   UmbrellaCategory,
 } from "@/types/design";
-import { getProject, saveProject } from "@/lib/storage";
+import { getProject, saveProject, setLastProject } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import {
   downloadDataUrl,
@@ -102,7 +102,7 @@ const newId = () =>
 const DesignEditor = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [params] = useSearchParams();
   const pickedCategory = params.get("model") as UmbrellaCategory | null;
   const [project, setProject] = useState<DesignProject>(() => ({
@@ -196,6 +196,40 @@ const DesignEditor = () => {
       if (p) setProject({ ...p, hasDoubleLayer: false });
     }
   }, [id]);
+
+  // Autosave: every change is written to "我的项目" shortly after it is made,
+  // so leaving the editor (换伞型, 项目, closing the tab) never loses work.
+  // A brand-new project is saved only once the user has changed something.
+  const pristine = useRef<string | null>(null);
+  const autosaveWarned = useRef(false);
+  const [autoSavedAt, setAutoSavedAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (id && project.id !== id) return; // still loading the saved project
+    const snapshot = JSON.stringify({ ...project, updatedAt: 0 });
+    if (pristine.current === null) {
+      pristine.current = snapshot;
+      if (!id) return;
+    }
+    if (!id && snapshot === pristine.current) return;
+    const timer = setTimeout(() => {
+      try {
+        saveProject(project);
+        setLastProject(project.id);
+        setAutoSavedAt(Date.now());
+        // Give a new design its own address, so Back and refresh return to it.
+        if (!id && window.location.pathname === "/design") {
+          window.history.replaceState(window.history.state, "", `/design/${project.id}`);
+        }
+      } catch {
+        if (!autosaveWarned.current) {
+          autosaveWarned.current = true;
+          toast({ title: t("ed.autosaveFail"), description: t("ed.autosaveFailDesc"), variant: "destructive" });
+        }
+      }
+    }, 600);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project, id]);
 
   // (data-version stamping moved into UmbrellaCanopy so it runs in the
   // same paint as the SVG content update — no race with the 3D rasterize.)
@@ -473,6 +507,7 @@ const DesignEditor = () => {
 
   const handleSave = () => {
     saveProject(project);
+    setLastProject(project.id);
     toast({ title: t("editor.saved"), description: t("editor.savedDesc") });
   };
 
@@ -804,6 +839,14 @@ const DesignEditor = () => {
               {preview ? <EyeOff className="h-4 w-4 mr-1" /> : <Eye className="h-4 w-4 mr-1" />}
               {t(preview ? "ed.previewExit" : "ed.preview")}
             </Button>
+          )}
+          {autoSavedAt && (
+            <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+              {t("ed.autosaved").replace(
+                "{time}",
+                new Date(autoSavedAt).toLocaleTimeString(lang === "zh" ? "zh-CN" : "en-US", { hour: "2-digit", minute: "2-digit" }),
+              )}
+            </span>
           )}
           <Button size="sm" variant="outline" onClick={handleSave}><Save className="h-4 w-4 mr-1" /> {t("editor.save")}</Button>
           <Button size="sm" variant="outline" onClick={handleExportPng}><FileImage className="h-4 w-4 mr-1" /> {t("editor.png")}</Button>

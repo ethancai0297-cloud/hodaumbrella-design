@@ -4,6 +4,7 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/i18n/i18n";
 import { ArrowRight, Palette, Image as ImageIcon, FileDown, Sparkles, ShieldCheck, Layers } from "lucide-react";
 import { brand, brandName } from "@/brand";
+import { ResumeBanner } from "@/components/ResumeBanner";
 
 const OCTAGON_CLIP = "polygon(50% 0%, 85% 15%, 100% 50%, 85% 85%, 50% 100%, 15% 85%, 0% 50%, 15% 15%)";
 
@@ -36,6 +37,10 @@ const Landing = () => {
           </div>
         </div>
       </header>
+
+      <div className="container pt-6 empty:hidden">
+        <ResumeBanner />
+      </div>
 
       <section className="container py-16 md:py-24 grid md:grid-cols-2 gap-12 items-center">
         <div>

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/i18n/i18n";
 import { listModels } from "@/3d/models/registry";
+import { ResumeBanner } from "@/components/ResumeBanner";
 import type { UmbrellaCategory } from "@/types/design";
 import { brand } from "@/brand";
 
@@ -42,6 +43,7 @@ const ModelPicker = () => {
         </div>
       </header>
       <main className="container max-w-6xl py-12">
+        <ResumeBanner className="mb-10" />
         <p className="text-sm font-semibold tracking-wider text-primary uppercase">{t("picker.step")}</p>
         <h1 className="font-display text-3xl md:text-4xl font-bold mt-2">{t("picker.title")}</h1>
         <p className="text-muted-foreground mt-2">{t("picker.desc")}</p>

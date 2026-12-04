@@ -39,3 +39,23 @@ export const deleteProject = (id: string) => {
 
 export const getProject = (id: string) =>
   loadProjects().find((p) => p.id === id);
+
+const LAST_KEY = "urs:lastProject";
+
+/** Remember which project was edited last, so the user can get back to it. */
+export const setLastProject = (id: string) => {
+  try {
+    localStorage.setItem(LAST_KEY, id);
+  } catch {
+    /* storage unavailable */
+  }
+};
+
+export const getLastProject = (): DesignProject | undefined => {
+  try {
+    const id = localStorage.getItem(LAST_KEY);
+    return id ? getProject(id) : undefined;
+  } catch {
+    return undefined;
+  }
+};

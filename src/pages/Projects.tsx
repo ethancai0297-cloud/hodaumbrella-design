@@ -6,6 +6,7 @@ import { deleteProject, loadProjects } from "@/lib/storage";
 import { ArrowLeft, Trash2, Pencil, Plus } from "lucide-react";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/i18n/i18n";
+import { ResumeBanner } from "@/components/ResumeBanner";
 
 const Projects = () => {
   const { t } = useI18n();
@@ -35,6 +36,7 @@ const Projects = () => {
         </div>
       </header>
       <main className="container py-10">
+        <ResumeBanner className="mb-8" />
         {projects.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border bg-card p-16 text-center">
             <p className="text-muted-foreground">{t("proj.empty")}</p>
